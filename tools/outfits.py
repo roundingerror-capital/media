@@ -215,6 +215,18 @@ def _hands(im, out, ch, O, full, sh, y1, dy, X):
             for x in range(X):
                 if src[x, y][3] and ((side < 0 and x < lo - 1) or (side > 0 and x > hi + 1)): extra += 1
         if extra > 3: done.add(side)
+        # an arm that left the side (a hand up at the face, facepalm) leaves the hip thinner than at rest: no hem hand
+        def side_mass(px_, dy_, W_):
+            n = 0
+            for y in range(sh, y1 + 1):
+                r = core.get(y - dy)
+                if r is None: continue
+                for x in range(W_):
+                    if px_[x, y - dy + dy_][3] and ((side < 0 and x < r[0]) or (side > 0 and x > r[1])): n += 1
+            return n
+        import rigs
+        rest = rigs.load(ch, "idle")[0][0]
+        if side_mass(src, dy, X) < 0.6 * max(1, side_mass(rest.load(), 0, min(X, rest.width))): done.add(side)
     if -1 not in done: _paw(dst, out.size, min(xs) + 1, hy, PAW[ch], -1)
     if 1 not in done: _paw(dst, out.size, max(xs) - 1, hy, PAW[ch], 1)
 
