@@ -211,7 +211,7 @@ def scene_look(look, S, u, pts, num, sprite, win):
     d.rectangle([0, box[1] - 60, W, box[3] + 60], fill=PANEL)            # full-width dark band: the scanner misread numbers with the room beside the sign
     for y in (box[1] - 60, box[3] + 54): d.rectangle([0, y, W, y + 6], fill=col)
     _sign(img, d, style, box, u, col)
-    if u >= 0.3: num(d, W // 2, 790, col, W - 2 * 130)                    # the sign lands empty, then the number slams on and never moves
+    if u >= 0.3: num(d, W // 2, 790, col, W - 2 * 130, cy=(box[1] + box[3]) // 2)                    # the sign lands empty, then the number slams on and never moves
     if co.get("line"):
         f = _wfit(d, co["line"], W - 2 * 90, 84, lambda s: archivo(s, 125, 900)); tw = d.textlength(co["line"], font=f)
         d.rounded_rectangle([W // 2 - tw / 2 - 26, 356, W // 2 + tw / 2 + 26, 458], 12, fill=(8, 8, 12)); d.text((W // 2, 436), co["line"], font=f, fill=(242, 242, 238), anchor="ms")

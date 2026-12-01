@@ -283,7 +283,7 @@ def opener_look(S):
     if lk == "glow" or lk in openers.FUNCS: return lk   # a parked look can still be asked for by name
     key = "|".join(str(S.get(k, "")) for k in ("seed", "label", "chart")) + "|" + repr(sorted((S.get("bgs") or {}).items(), key=str))
     return openers.pick(zlib.crc32(key.encode()), co.get("tone") == "win")
-def teaser_number(d, big, cx, y, col, maxw):
+def teaser_number(d, big, cx, y, col, maxw, cy=None):
     """The big number, drawn the scanner-tested way (Inter Display Black, true minus, spaced, a leading \u00b1 smaller). Baseline y, centred on cx."""
     # Gaps scale with the size (8% of the size between characters, +25% after a leading sign): fixed pixel gaps read
     # "-8.7%" as "38.7%" at some sizes. Size sweep 140-296 px x 16 figures (2026-11-13): no wrong number at any size.
@@ -294,6 +294,7 @@ def teaser_number(d, big, cx, y, col, maxw):
     sz = 400; avail = maxw - (160 if pm else 0)
     while sz > 60 and sp(num, ImageFont.truetype(FP, sz)) > avail: sz -= 8
     f = ImageFont.truetype(FP, sz); nw = sp(num, f); x = cx - nw / 2
+    if cy is not None: y = int(cy + 0.365 * sz)   # centre the digits on cy whatever size they shrank to (the boss 2026-12-01: "$100k is not centered with the box")
     if pm:
         pf = archivo(int(sz * .62), 112, 900); pw = d.textlength("\u00b1", font=pf); x = cx - (pw + 34 + nw) / 2
         d.text((x, y - int(sz * .14)), "\u00b1", font=pf, fill=col, anchor="ls"); x += pw + 34
@@ -305,7 +306,7 @@ def cold_open_frame(S, fr, cover, pts):
     look = opener_look(S)
     if look != "glow":
         import openers
-        try: return openers.FUNCS[look](S, u, pts, lambda d, cx, y, col, maxw: teaser_number(d, co["big"], cx, y, col, maxw), sprite_state, win)
+        try: return openers.FUNCS[look](S, u, pts, lambda d, cx, y, col, maxw, cy=None: teaser_number(d, co["big"], cx, y, col, maxw, cy), sprite_state, win)
         except Exception as e:   # a room file missing from the local copy of Assets Designs must never break a build: open on the glow
             if not S.get("_look_warned"): print(f"opener look {look} failed ({e!r}); falling back to glow", file=sys.stderr); S["_look_warned"] = True
             S["cold_open"]["look"] = "glow"
@@ -505,7 +506,8 @@ def scene_frame(S, t, heads_override=None):
     def TX(y_, w_): return ((M + w_) // 2, "ms") if cen else (M, "ls")
     f = min((fit(h, W - 2 * M - 8, 160 if len(heads) == 1 else 132, wdth=110, wght=900) for h, _ in heads), key=lambda q: q.size)
     if S.get("text_panel"):   # the boss 2026-11-23: "a light shaded box behind the words so they become more readable"
-        yb = 362 + int(f.size * 1.05) * len(heads) + (30 + 62 * (len(body) - 1) + 24 if body else 26)
+        # body baselines start one head line below the last head (the loop above advances y once more), so the box must too
+        yb = 362 + int(f.size * 1.05) * len(heads) + (int(f.size * 1.05) + 30 + 62 * (len(body) - 1) + 24 if body else 26)
         text_panel(img, 312, yb, a)
     xk, ak = M, "ls"; d.text((xk, 352), kick, font=mono(30, True), fill=blend(LIME, a), anchor=ak)
     y = 362 + int(f.size * 1.05)
