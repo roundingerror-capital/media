@@ -559,6 +559,10 @@ def outro_frame(S, t):
     ec = S.get("endcard") or {}  # Posts settings/endcard (the boss 2026-10-29: edit the end card in one place)
     pos = list((S.get("positions") or []) if ec.get("show_positions", True) else []); y = 352
     if len(pos) > 10: pos = pos[:9] + [("+%d MORE" % (len(pos) - 9), "", "", "")]
+    # the boss 2026-12-02: "the end screen is tilted to the left; it would look better centred". With no positions list the card
+    # sits on the true centre line (its text is above the button column); with a list it keeps the safe-box centre the rows use.
+    global CX
+    cx0 = CX; CX = W // 2 if not pos else cx0
     big = len(pos) <= 4; rh = 110 if big else 60   # 2026-11-16: 5 big rows or 10 at 72 px pushed the handle under the app's name (TEXT_FLOOR)
     if pos:
         d.text((M, y), "OUR OPEN POSITIONS" + (" \u00b7 " + S["positions_asof"] if S.get("positions_asof") else ""), font=mono(30, True), fill=LIME, anchor="ls"); y += 30
@@ -590,8 +594,9 @@ def outro_frame(S, t):
     # spec["end_hpx"] (the boss 2026-11-18: "the animals can be bigger" on the end card): the host's height in px; it stands in the
     # empty band under the follow block, so a compact 5-row list no longer shrinks it to 240.
     S["_hpx"] = S.get("end_hpx") or (None if len(pos) < 4 else (300 if big else 240))
+    if not pos: S["_xs"] = [0.5]
     char_layer(img, d, S, 30 + t, [who], [(30.0, 40.0, who, "", END_CAST.get(who, "wave"))] if t > 0.3 else [], 10**6)
-    S["_hpx"] = None
+    S["_hpx"] = None; S["_xs"] = None; CX = cx0
     return img
 
 MUSIC = os.path.join(HERE, "music")
